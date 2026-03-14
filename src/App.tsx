@@ -1,5 +1,6 @@
+
 import { useState, useEffect } from 'react';
-import { ThemeProvider, createTheme, Box, Typography, Grid, TextField, Button, Paper, List, ListItem, ListItemText, IconButton, GlobalStyles } from '@mui/material';
+import { ThemeProvider, createTheme, Box, Typography, TextField, Button, Paper, List, ListItem, ListItemText, IconButton, GlobalStyles } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -125,30 +126,26 @@ const App = () => {
               },
             }}
           />
-          <Grid container spacing={2}>
-            <Grid item xs={6}>
-                <Button
-                    fullWidth
-                    variant="contained"
-                    color="primary"
-                    onClick={addEntry}
-                    sx={{ py: 1.5, fontWeight: 'bold', letterSpacing: '0.1rem' }}
-                >
-                    감사 추가하기
-                </Button>
-            </Grid>
-            <Grid item xs={6}>
-                <Button
-                    fullWidth
-                    variant="outlined"
-                    color="secondary"
-                    onClick={autoAddEntry}
-                    sx={{ py: 1.5, fontWeight: 'bold', letterSpacing: '0.1rem' }}
-                >
-                    자동 작성
-                </Button>
-            </Grid>
-          </Grid>
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            <Button
+                fullWidth
+                variant="contained"
+                color="primary"
+                onClick={addEntry}
+                sx={{ py: 1.5, fontWeight: 'bold', letterSpacing: '0.1rem' }}
+            >
+                감사 추가하기
+            </Button>
+            <Button
+                fullWidth
+                variant="outlined"
+                color="secondary"
+                onClick={autoAddEntry}
+                sx={{ py: 1.5, fontWeight: 'bold', letterSpacing: '0.1rem' }}
+            >
+                자동 작성
+            </Button>
+          </Box>
         </Paper>
 
         <List>
