@@ -1,54 +1,19 @@
-# Blueprint: AI News Summary Automation
+# 프로젝트 청사진: AI 퍼스널 스타일리스트
 
-## 1. Overview
+## 개요
 
-This application will allow users to schedule and automate the process of fetching and summarizing news articles. It will provide a clean, modern interface for managing news sources and viewing the AI-generated summaries.
+이 프로젝트의 목표는 사용자의 신체 정보와 스타일에 대한 선호도를 기반으로 개인화된 패션 스타일을 제안하는 AI 기반의 퍼스널 스타일리스트 서비스를 개발하는 것입니다.
 
-## 2. Core Features
+## 현재 구현된 기능
 
-*   **News Source Configuration:** Users can specify topics of interest.
-*   **Scheduling:** Users can set a schedule (e.g., daily) for when the app should fetch and summarize new articles.
-*   **Automated Summarization:** The application will automatically fetch articles from a news source and generate a concise summary.
-*   **News Display:** A clean and readable interface to view the summarized articles, including the title, a short summary, and a link to the original source.
-*   **Manual Refresh:** A button to manually trigger the news fetch and summarization process.
+- **v0.1: 사용자 정보 입력 화면**
+  - 사용자는 자신의 사진을 업로드할 수 있습니다.
+  - 키(cm)와 몸무게(kg)를 입력할 수 있는 텍스트 필드가 제공됩니다.
+  - 세련되고 현대적인 UI/UX가 적용되었습니다.
 
-## 3. Design and Styling
+## 개발 계획
 
-*   **Layout:** A single-page application with a two-column layout. The left column will contain the scheduling and configuration controls, and the right column will display the news summaries.
-*   **Component Library:** We will use **Material-UI (MUI)** for a professional and consistent look and feel.
-*   **Color Palette:** A modern and energetic palette with a dark theme. Primary color for interactive elements and a neutral background.
-*   **Typography:** Clear and readable fonts (e.g., Roboto from Google Fonts).
-*   **Iconography:** Icons from Material-UI will be used to enhance usability.
-*   **Visual Effects:** Subtle shadows and transitions to create a sense of depth and interactivity.
-
-## 4. Implementation Plan
-
-1.  **Setup & Dependencies:**
-    *   Install `@mui/material`, `@emotion/react`, `@emotion/styled`, `@mui/icons-material`, and `date-fns`.
-    *   Clean up the default `App.tsx` and `App.css`.
-
-2.  **Global Styles:**
-    *   Update `index.css` to import Google Fonts and set a base background color and font for the application.
-
-3.  **`App.tsx` - Main Layout:**
-    *   Create the main application layout using MUI's `Box` and `Grid` components.
-    *   It will hold the state for the news articles and the schedule.
-
-4.  **`components/Scheduler.tsx`:**
-    *   This component will contain the UI for setting the news topic and the refresh schedule.
-    *   It will include a `TextField` for the topic, `Select` for frequency, and a `Button` for manual refresh.
-
-5.  **`components/NewsCard.tsx`:**
-    *   A card component to display a single summarized news article.
-    *   It will show the article's title, summary, source, and a link to the full article.
-
-6.  **`services/newsService.ts`:**
-    *   A service file to handle the logic for fetching news.
-    *   It will use a free news API (like GNews) to get articles based on the user's topic.
-    *   It will include a function to simulate AI summarization by truncating the article's description.
-
-7.  **Automation Logic:**
-    *   Implement `useEffect` hooks in `App.tsx` to set up an interval (`setInterval`) that automatically fetches news based on the user's selected schedule.
-
-8.  **Error Handling & Linting:**
-    *   After each step, run the linter and check the preview to ensure the application is stable and error-free.
+- **다음 단계: 스타일 분석 및 제안**
+  - 입력된 정보를 바탕으로 사용자의 체형을 분석합니다.
+  - 분석된 체형과 패션 트렌드를 기반으로 어울리는 스타일을 추천합니다.
+  - 추천된 스타일 아이템(의류, 액세서리 등)을 시각적으로 보여줍니다.

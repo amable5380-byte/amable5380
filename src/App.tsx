@@ -1,181 +1,142 @@
 
-import { useState, useEffect } from 'react';
-import { ThemeProvider, createTheme, Box, Typography, TextField, Button, Paper, List, ListItem, ListItemText, IconButton, GlobalStyles } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState } from 'react';
+import { ThemeProvider, createTheme, Box, Typography, TextField, Button, Paper, GlobalStyles, IconButton, Input } from '@mui/material';
+import { motion } from 'framer-motion';
+import PhotoCamera from '@mui/icons-material/PhotoCamera';
+import styled from '@emotion/styled';
 
 const darkTheme = createTheme({
   palette: {
     mode: 'dark',
     primary: {
-      main: '#BB86FC',
+      main: '#E0B0FF', // A soft, stylish purple
     },
     secondary: {
-      main: '#03DAC6',
+      main: '#F48FB1', // A gentle pink
     },
     background: {
-      default: '#121212',
-      paper: '#1e1e1e',
+      default: '#1a1a1a',
+      paper: 'rgba(40, 40, 40, 0.7)',
     },
     text: {
-      primary: '#e0e0e0',
+      primary: '#ffffff',
       secondary: '#b3b3b3',
     },
   },
   typography: {
-    fontFamily: ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif', '"Apple Color Emoji"', '"Segoe UI Emoji"', '"Segoe UI Symbol"'].join(','),
-    h4: {
+    fontFamily: '"Manrope", sans-serif',
+    h3: {
       fontWeight: 700,
-      color: '#ffffff',
       letterSpacing: '0.1rem',
     },
     body1: {
       fontSize: '1.1rem',
-      lineHeight: 1.6,
     },
   },
 });
 
-interface GratitudeEntry {
-  id: number;
-  text: string;
-  date: string;
-}
+const Background = styled('div')({
+  position: 'absolute',
+  width: '100%',
+  height: '100%',
+  top: 0,
+  left: 0,
+  zIndex: -1,
+  overflow: 'hidden',
+  background: 'linear-gradient(45deg, #23074d, #cc5333)',
+});
 
-const gratitudePrompts = [
-  "오늘 아침, 상쾌한 공기를 마실 수 있어서 감사합니다.",
-  "맛있는 점심을 먹고 힘을 낼 수 있었음에 감사합니다.",
-  "친절한 동료 덕분에 오늘 하루도 즐겁게 일할 수 있었습니다.",
-  "퇴근 후, 편안한 집에서 쉴 수 있다는 사실에 감사합니다.",
-  "잠들기 전, 오늘 하루 무사히 보냈음에 감사합니다.",
-  "사랑하는 가족들과 함께 시간을 보낼 수 있어서 행복합니다.",
-  "좋은 음악을 들으며 마음의 여유를 찾을 수 있었습니다.",
-  "오랜 친구와 통화하며 즐거운 대화를 나눌 수 있어 감사합니다.",
-  "오늘 본 영화가 마음에 큰 울림을 주었습니다.",
-  "산책하며 마주친 아름다운 풍경에 감사합니다.",
-  "새로운 것을 배울 수 있는 기회가 있었음에 감사합니다.",
-  "건강하게 하루를 보낼 수 있음에 감사합니다."
-];
+const InputFile = styled('input')({
+  display: 'none',
+});
 
 const App = () => {
-  const [entries, setEntries] = useState<GratitudeEntry[]>([]);
-  const [newEntry, setNewEntry] = useState('');
+  const [height, setHeight] = useState('');
+  const [weight, setWeight] = useState('');
+  const [image, setImage] = useState<string | null>(null);
 
-  useEffect(() => {
-    const storedEntries = localStorage.getItem('gratitudeEntries');
-    if (storedEntries) {
-      setEntries(JSON.parse(storedEntries));
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files && event.target.files[0]) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImage(e.target?.result as string);
+      };
+      reader.readAsDataURL(event.target.files[0]);
     }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem('gratitudeEntries', JSON.stringify(entries));
-  }, [entries]);
-
-  const addEntry = () => {
-    if (newEntry.trim() === '') return;
-    const newGratitude: GratitudeEntry = {
-      id: Date.now(),
-      text: newEntry,
-      date: new Date().toLocaleDateString('ko-KR'),
-    };
-    setEntries([newGratitude, ...entries]);
-    setNewEntry('');
   };
 
-  const autoAddEntry = () => {
-    const randomIndex = Math.floor(Math.random() * gratitudePrompts.length);
-    const randomGratitude = gratitudePrompts[randomIndex];
-    const newGratitude: GratitudeEntry = {
-      id: Date.now(),
-      text: randomGratitude,
-      date: new Date().toLocaleDateString('ko-KR'),
-    };
-    setEntries([newGratitude, ...entries]);
-  };
-
-  const deleteEntry = (id: number) => {
-    setEntries(entries.filter(entry => entry.id !== id));
+  const handleSubmit = () => {
+    console.log(`Height: ${height} cm, Weight: ${weight} kg`);
+    // AI 스타일 분석 로직 추가 예정
   };
 
   return (
     <ThemeProvider theme={darkTheme}>
-      <GlobalStyles styles={{ body: { backgroundColor: darkTheme.palette.background.default } }} />
-      <Box sx={{ p: { xs: 2, sm: 4 }, maxWidth: 800, margin: 'auto' }}>
-        <motion.div initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.5 }}>
-          <Typography variant="h4" gutterBottom align="center" sx={{ mb: 4 }}>
-            AI 감사일기
+      <GlobalStyles styles={{
+        body: { backgroundColor: darkTheme.palette.background.default, color: darkTheme.palette.text.primary },
+        '#root': {
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          minHeight: '100vh',
+        }
+      }} />
+      <Background />
+      <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7 }}>
+        <Paper elevation={12} sx={{ p: { xs: 3, sm: 5 }, borderRadius: 4, backdropFilter: 'blur(10px)', maxWidth: 450, textAlign: 'center' }}>
+          <Typography variant="h3" gutterBottom sx={{ mb: 4 }}>
+            Personal Stylist
           </Typography>
-        </motion.div>
 
-        <Paper elevation={3} sx={{ p: 3, mb: 4, bgcolor: 'background.paper', borderRadius: 2 }}>
-          <TextField
-            fullWidth
-            multiline
-            rows={4}
-            variant="outlined"
-            label="오늘 어떤 감사한 일이 있었나요?"
-            value={newEntry}
-            onChange={(e) => setNewEntry(e.target.value)}
-            sx={{
-              mb: 2,
-              '& .MuiOutlinedInput-root': {
-                '&.Mui-focused fieldset': {
-                  borderColor: 'primary.main',
-                },
-              },
-            }}
-          />
-          <Box sx={{ display: 'flex', gap: 2 }}>
+          <Box sx={{ mb: 4, width: 150, height: 150, m: 'auto', borderRadius: '50%', border: `2px dashed ${darkTheme.palette.primary.main}`, display: 'flex', alignItems: 'center', justifyContent: 'center', background: image ? `url(${image}) center/cover` : 'transparent' }}>
+            {!image && (
+              <label htmlFor="icon-button-file">
+                <InputFile accept="image/*" id="icon-button-file" type="file" onChange={handleImageUpload} />
+                <IconButton color="primary" aria-label="upload picture" component="span">
+                  <PhotoCamera sx={{ fontSize: 60 }} />
+                </IconButton>
+              </label>
+            )}
+          </Box>
+          
+          <Typography variant="body1" sx={{mb: 2, color: 'text.secondary'}}>
+            사진을 업로드하고 신체 정보를 입력하세요.<br/>AI가 당신에게 꼭 맞는 스타일을 찾아드립니다.
+          </Typography>
+
+          <Box component="form" noValidate autoComplete="off">
+            <TextField
+              fullWidth
+              required
+              variant="filled"
+              label="키 (cm)"
+              type="number"
+              value={height}
+              onChange={(e) => setHeight(e.target.value)}
+              sx={{ mb: 3 }}
+            />
+            <TextField
+              fullWidth
+              required
+              variant="filled"
+              label="몸무게 (kg)"
+              type="number"
+              value={weight}
+              onChange={(e) => setWeight(e.target.value)}
+              sx={{ mb: 4 }}
+            />
             <Button
-                fullWidth
-                variant="contained"
-                color="primary"
-                onClick={addEntry}
-                sx={{ py: 1.5, fontWeight: 'bold', letterSpacing: '0.1rem' }}
+              fullWidth
+              variant="contained"
+              color="primary"
+              size="large"
+              onClick={handleSubmit}
+              sx={{ py: 1.5, fontWeight: 'bold', fontSize: '1.2rem', borderRadius: 2, boxShadow: `0 0 20px ${darkTheme.palette.primary.main}` }}
             >
-                감사 추가하기
-            </Button>
-            <Button
-                fullWidth
-                variant="outlined"
-                color="secondary"
-                onClick={autoAddEntry}
-                sx={{ py: 1.5, fontWeight: 'bold', letterSpacing: '0.1rem' }}
-            >
-                자동 작성
+              스타일 분석하기
             </Button>
           </Box>
         </Paper>
-
-        <List>
-          <AnimatePresence>
-            {entries.map((entry) => (
-              <motion.div
-                key={entry.id}
-                initial={{ opacity: 0, y: 50 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, x: -100, transition: { duration: 0.3 } }}
-                layout
-              >
-                <ListItem
-                  sx={{ bgcolor: 'background.paper', mb: 2, borderRadius: 2, boxShadow: 1 }}
-                  secondaryAction={
-                    <IconButton edge="end" aria-label="delete" onClick={() => deleteEntry(entry.id)}>
-                      <DeleteIcon />
-                    </IconButton>
-                  }
-                >
-                  <ListItemText
-                    primary={<Typography variant="body1">{entry.text}</Typography>}
-                    secondary={entry.date}
-                  />
-                </ListItem>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </List>
-      </Box>
+      </motion.div>
     </ThemeProvider>
   );
 };
