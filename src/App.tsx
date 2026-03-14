@@ -26,7 +26,7 @@ const darkTheme = createTheme({
   },
 });
 
-const GNEWS_API_KEY = 'f0a1580b065f5da812b3394b3c076b3b';
+const GNEWS_API_KEY = import.meta.env.VITE_GNEWS_API_KEY;
 const GNEWS_API_URL = `https://gnews.io/api/v4/search?`;
 
 interface Article {
