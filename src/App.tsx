@@ -52,10 +52,18 @@ const App = () => {
   const fetchNews = useCallback(async () => {
     setLoading(true);
     setError(null);
+
+    if (!GNEWS_API_KEY || GNEWS_API_KEY === 'YOUR_GNEWS_API_KEY') {
+      setError('GNews API 키가 설정되지 않았습니다. .env.local 파일 또는 Cloudflare 환경 변수를 확인해주세요.');
+      setLoading(false);
+      return;
+    }
+
     try {
       const response = await fetch(`${GNEWS_API_URL}q=${topic}&lang=ko&apikey=${GNEWS_API_KEY}`);
       if (!response.ok) {
-        throw new Error(`GNews API error: ${response.statusText}`);
+        const errorData = await response.json();
+        throw new Error(`GNews API Error: ${response.status} ${response.statusText} - ${errorData.errors.join(', ')}`);
       }
       const data = await response.json();
       setArticles(data.articles || []);
