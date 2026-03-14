@@ -1,9 +1,11 @@
 
 import { useState } from 'react';
-import { ThemeProvider, createTheme, Box, Typography, TextField, Button, Paper, GlobalStyles, IconButton, Input } from '@mui/material';
+import { ThemeProvider, createTheme, Box, Typography, TextField, Button, Paper, GlobalStyles, IconButton, Input, CircularProgress } from '@mui/material';
 import { motion } from 'framer-motion';
 import PhotoCamera from '@mui/icons-material/PhotoCamera';
 import styled from '@emotion/styled';
+import { storage } from './firebase';
+import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 
 const darkTheme = createTheme({
   palette: {
@@ -53,19 +55,53 @@ const InputFile = styled('input')({
 const App = () => {
   const [height, setHeight] = useState('');
   const [weight, setWeight] = useState('');
-  const [image, setImage] = useState<string | null>(null);
+  const [image, setImage] = useState<File | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadMessage, setUploadMessage] = useState('');
 
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
+      setImage(event.target.files[0]);
       const reader = new FileReader();
       reader.onload = (e) => {
-        setImage(e.target?.result as string);
+        setImageUrl(e.target?.result as string);
       };
       reader.readAsDataURL(event.target.files[0]);
     }
   };
 
+  const handleUpload = () => {
+    if (image) {
+      const storageRef = ref(storage, `images/${image.name}`);
+      const uploadTask = uploadBytesResumable(storageRef, image);
+
+      uploadTask.on('state_changed', 
+        (snapshot) => {
+          const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+          setUploadProgress(progress);
+          setUploading(true);
+          setUploadMessage(`Uploading: ${progress.toFixed(2)}%`);
+        }, 
+        (error) => {
+          console.error("Upload failed:", error);
+          setUploadMessage('Upload failed!');
+          setUploading(false);
+        }, 
+        () => {
+          getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
+            console.log('File available at', downloadURL);
+            setUploadMessage('Upload complete!');
+            setUploading(false);
+          });
+        }
+      );
+    }
+  };
+
   const handleSubmit = () => {
+    handleUpload();
     console.log(`Height: ${height} cm, Weight: ${weight} kg`);
     // AI 스타일 분석 로직 추가 예정
   };
@@ -88,10 +124,10 @@ const App = () => {
             Personal Stylist
           </Typography>
 
-          <Box sx={{ mb: 4, width: 150, height: 150, m: 'auto', borderRadius: '50%', border: `2px dashed ${darkTheme.palette.primary.main}`, display: 'flex', alignItems: 'center', justifyContent: 'center', background: image ? `url(${image}) center/cover` : 'transparent' }}>
-            {!image && (
+          <Box sx={{ mb: 4, width: 150, height: 150, m: 'auto', borderRadius: '50%', border: `2px dashed ${darkTheme.palette.primary.main}`, display: 'flex', alignItems: 'center', justifyContent: 'center', background: imageUrl ? `url(${imageUrl}) center/cover` : 'transparent' }}>
+            {!imageUrl && (
               <label htmlFor="icon-button-file">
-                <InputFile accept="image/*" id="icon-button-file" type="file" onChange={handleImageUpload} />
+                <InputFile accept="image/*" id="icon-button-file" type="file" onChange={handleImageChange} />
                 <IconButton color="primary" aria-label="upload picture" component="span">
                   <PhotoCamera sx={{ fontSize: 60 }} />
                 </IconButton>
@@ -99,9 +135,18 @@ const App = () => {
             )}
           </Box>
           
-          <Typography variant="body1" sx={{mb: 2, color: 'text.secondary'}}>
+          <Typography variant="body1" sx={{mb: 2, color: 'text.secondary'}}>\
             사진을 업로드하고 신체 정보를 입력하세요.<br/>AI가 당신에게 꼭 맞는 스타일을 찾아드립니다.
           </Typography>
+
+          {uploading && (
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
+              <CircularProgress variant="determinate" value={uploadProgress} />
+              <Typography variant="body2" color="text.secondary" sx={{ ml: 2 }}>{uploadMessage}</Typography>
+            </Box>
+          )}
+          {!uploading && uploadMessage && <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{uploadMessage}</Typography>}
+
 
           <Box component="form" noValidate autoComplete="off">
             <TextField
