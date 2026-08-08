@@ -1,11 +1,13 @@
 
 import { useState } from 'react';
-import { ThemeProvider, createTheme, Box, Typography, TextField, Button, Paper, GlobalStyles, IconButton, Input, CircularProgress } from '@mui/material';
+import { ThemeProvider, createTheme, Box, Typography, TextField, Button, Paper, GlobalStyles, IconButton, CircularProgress } from '@mui/material';
 import { motion } from 'framer-motion';
 import PhotoCamera from '@mui/icons-material/PhotoCamera';
+import SportsEsportsIcon from '@mui/icons-material/SportsEsports';
 import styled from '@emotion/styled';
 import { storage } from './firebase';
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
+import Game2048 from './Game2048';
 
 const darkTheme = createTheme({
   palette: {
@@ -53,6 +55,7 @@ const InputFile = styled('input')({
 });
 
 const App = () => {
+  const [view, setView] = useState<'stylist' | 'game'>('stylist');
   const [height, setHeight] = useState('');
   const [weight, setWeight] = useState('');
   const [image, setImage] = useState<File | null>(null);
@@ -118,6 +121,24 @@ const App = () => {
         }
       }} />
       <Background />
+      <IconButton
+        onClick={() => setView(view === 'game' ? 'stylist' : 'game')}
+        color="primary"
+        aria-label="미니게임"
+        sx={{
+          position: 'fixed',
+          top: 16,
+          right: 16,
+          bgcolor: 'rgba(255, 255, 255, 0.08)',
+          backdropFilter: 'blur(6px)',
+          '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.16)' },
+        }}
+      >
+        <SportsEsportsIcon />
+      </IconButton>
+      {view === 'game' ? (
+        <Game2048 onExit={() => setView('stylist')} />
+      ) : (
       <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7 }}>
         <Paper elevation={12} sx={{ p: { xs: 3, sm: 5 }, borderRadius: 4, backdropFilter: 'blur(10px)', maxWidth: 450, textAlign: 'center' }}>
           <Typography variant="h3" gutterBottom sx={{ mb: 4 }}>
@@ -182,6 +203,7 @@ const App = () => {
           </Box>
         </Paper>
       </motion.div>
+      )}
     </ThemeProvider>
   );
 };
